@@ -1,86 +1,86 @@
-
 package com.myaistudio.app
 
 import android.app.Activity
 import android.os.Bundle
 import android.content.Intent
-import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.view.Gravity
-import android.widget.*
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.net.Uri
 
 class MainActivity : Activity() {
 
-    private var firstPhoto: Bitmap? = null
-    private var secondPhoto: Bitmap? = null
-    private lateinit var photoInfo: TextView
-    private lateinit var preview: ImageView
+    private var photo1: Bitmap? = null
+    private var photo2: Bitmap? = null
+    private lateinit var resultImage: ImageView
+    private lateinit var combineButton: Button
+    private lateinit var status: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
-        layout.gravity = Gravity.CENTER
-        layout.setPadding(24, 30, 24, 30)
-        layout.setBackgroundColor(Color.rgb(245, 245, 250))
+        layout.setPadding(24, 24, 24, 24)
+        layout.gravity = Gravity.CENTER_HORIZONTAL
+        layout.setBackgroundColor(Color.WHITE)
 
         val title = TextView(this)
-        title.text = "My AI Studio"
-        title.textSize = 30f
+        title.text = "MY AI STUDIO"
+        title.textSize = 26f
         title.setTextColor(Color.BLACK)
         title.gravity = Gravity.CENTER
         layout.addView(title)
 
-        val subtitle = TextView(this)
-        subtitle.text = "Ваша личная AI-студия"
-        subtitle.textSize = 18f
-        subtitle.gravity = Gravity.CENTER
-        layout.addView(subtitle)
+        val firstButton = Button(this)
+        firstButton.text = "Выбрать первое фото"
+        layout.addView(firstButton)
 
-        photoInfo = TextView(this)
-        photoInfo.text = "Выберите две фотографии"
-        photoInfo.textSize = 16f
-        photoInfo.gravity = Gravity.CENTER
-        layout.addView(photoInfo)
+        val secondButton = Button(this)
+        secondButton.text = "Выбрать второе фото"
+        layout.addView(secondButton)
 
-        preview = ImageView(this)
-        preview.adjustViewBounds = true
-        preview.scaleType = ImageView.ScaleType.FIT_CENTER
+        status = TextView(this)
+        status.text = "Выберите две фотографии"
+        status.textSize = 16f
+        status.setTextColor(Color.BLACK)
+        layout.addView(status)
+
+        combineButton = Button(this)
+        combineButton.text = "Объединить фотографии"
+        combineButton.isEnabled = false
+        layout.addView(combineButton)
+
+        resultImage = ImageView(this)
+        resultImage.adjustViewBounds = true
+        resultImage.scaleType = ImageView.ScaleType.FIT_CENTER
         layout.addView(
-            preview,
+            resultImage,
             LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                450
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
             )
         )
 
-        addButton(layout, "Выбрать первое фото") {
+        firstButton.setOnClickListener {
             choosePhoto(1)
         }
 
-        addButton(layout, "Выбрать второе фото") {
+        secondButton.setOnClickListener {
             choosePhoto(2)
         }
 
-        addButton(layout, "Объединить фотографии") {
+        combineButton.setOnClickListener {
             combinePhotos()
-        }
-
-        addButton(layout, "Улучшить фото до 4K") {
-            message("Функция будет подключена")
-        }
-
-        addButton(layout, "Оживить фотографию") {
-            message("Функция будет подключена")
-        }
-
-        addButton(layout, "Создать видео") {
-            message("Функция будет подключена")
         }
 
         val scroll = ScrollView(this)
@@ -94,77 +94,6 @@ class MainActivity : Activity() {
         startActivityForResult(intent, number)
     }
 
-    private fun addButton(
-        layout: LinearLayout,
-        text: String,
-        action: () -> Unit
-    ) {
-        val button = Button(this)
-        button.text = text
-        button.textSize = 16f
-        button.setOnClickListener { action() }
-        layout.addView(
-            button,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-    }
-
-    private fun combinePhotos() {
-        val first = firstPhoto
-        val second = secondPhoto
-
-        if (first == null || second == null) {
-            message("Сначала выберите обе фотографии")
-            return
-        }
-
-        try {
-            val a = resizePhoto(first)
-            val b = resizePhoto(second)
-
-            val width = a.width + b.width
-            val height = maxOf(a.height, b.height)
-
-            val result = Bitmap.createBitmap(
-                width, height, Bitmap.Config.ARGB_8888
-            )
-
-            val canvas = Canvas(result)
-            canvas.drawColor(Color.WHITE)
-
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            canvas.drawBitmap(a, 0f, (height - a.height) / 2f, paint)
-            canvas.drawBitmap(
-                b,
-                a.width.toFloat(),
-                (height - b.height) / 2f,
-                paint
-            )
-
-            preview.setImageBitmap(result)
-            photoInfo.text = "Фотографии успешно объединены!"
-            message("Готово!")
-
-        } catch (e: Exception) {
-            message("Не удалось объединить фотографии")
-        }
-    }
-
-    private fun resizePhoto(source: Bitmap): Bitmap {
-        val maxHeight = 1200
-        if (source.height <= maxHeight) return source
-
-        val ratio = maxHeight.toFloat() / source.height
-        val newWidth = (source.width * ratio).toInt().coerceAtLeast(1)
-
-        return Bitmap.createScaledBitmap(
-            source, newWidth, maxHeight, true
-        )
-    }
-
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(
         requestCode: Int,
@@ -173,33 +102,57 @@ class MainActivity : Activity() {
     ) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        if (resultCode != RESULT_OK || data?.data == null) return
+        if (resultCode == RESULT_OK && data?.data != null) {
+            try {
+                val uri: Uri = data.data!!
+                val bitmap = contentResolver.openInputStream(uri).use {
+                    BitmapFactory.decodeStream(it)
+                } ?: return
 
-        try {
-            val uri: Uri = data.data!!
-            val bitmap = contentResolver.openInputStream(uri)?.use {
-                BitmapFactory.decodeStream(it)
+                if (requestCode == 1) {
+                    photo1 = bitmap
+                } else if (requestCode == 2) {
+                    photo2 = bitmap
+                }
+
+                status.text = "Первое фото: ${if (photo1 != null) "готово" else "нет"}\nВторое фото: ${if (photo2 != null) "готово" else "нет"}"
+                combineButton.isEnabled =
+                    photo1 != null && photo2 != null
+
+            } catch (e: Exception) {
+                status.text = "Ошибка загрузки фотографии"
             }
-
-            if (bitmap == null) {
-                message("Не удалось открыть фотографию")
-                return
-            }
-
-            if (requestCode == 1) {
-                firstPhoto = bitmap
-                photoInfo.text = "Первое фото выбрано"
-            } else if (requestCode == 2) {
-                secondPhoto = bitmap
-                photoInfo.text = "Второе фото выбрано"
-            }
-
-        } catch (e: Exception) {
-            message("Ошибка загрузки фотографии")
         }
     }
 
-    private fun message(text: String) {
-        Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    private fun combinePhotos() {
+        val first = photo1 ?: return
+        val second = photo2 ?: return
+
+        val height = 1000
+        val width1 = (first.width.toFloat() / first.height * height).toInt()
+        val width2 = (second.width.toFloat() / second.height * height).toInt()
+
+        val scaled1 = Bitmap.createScaledBitmap(first, width1, height, true)
+        val scaled2 = Bitmap.createScaledBitmap(second, width2, height, true)
+
+        val result = Bitmap.createBitmap(
+            width1 + width2,
+            height,
+            Bitmap.Config.ARGB_8888
+        )
+
+        val canvas = Canvas(result)
+        canvas.drawColor(Color.WHITE)
+        canvas.drawBitmap(scaled1, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG))
+        canvas.drawBitmap(
+            scaled2,
+            width1.toFloat(),
+            0f,
+            Paint(Paint.ANTI_ALIAS_FLAG)
+        )
+
+        resultImage.setImageBitmap(result)
+        status.text = "Фотографии успешно объединены!"
     }
-}
+}        
