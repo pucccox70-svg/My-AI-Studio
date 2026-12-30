@@ -25,57 +25,86 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity() {
-
     private var photo1: Bitmap? = null
     private var photo2: Bitmap? = null
     private lateinit var resultImage: ImageView
     private lateinit var combineButton: Button
+    private lateinit var saveButton: Button
     private lateinit var status: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(24, 24, 24, 24)
-        layout.gravity = Gravity.CENTER_HORIZONTAL
-        layout.setBackgroundColor(Color.WHITE)
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 24, 24, 24)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(Color.rgb(248, 249, 252))
+        }
 
-        val title = TextView(this)
-        title.text = "MY AI STUDIO"
-        title.textSize = 26f
-        title.setTextColor(Color.BLACK)
-        title.gravity = Gravity.CENTER
-        layout.addView(title)
+        val title = TextView(this).apply {
+            text = "MY AI STUDIO"
+            textSize = 27f
+            setTextColor(Color.rgb(30, 35, 50))
+            gravity = Gravity.CENTER
+        }
+        page.addView(title)
 
-        val firstButton = Button(this)
-        firstButton.text = "Выбрать первое фото"
-        layout.addView(firstButton)
+        val subtitle = TextView(this).apply {
+            text = "Фото-студия на Вашем Android"
+            textSize = 15f
+            setTextColor(Color.DKGRAY)
+            gravity = Gravity.CENTER
+            setPadding(0, 8, 0, 18)
+        }
+        page.addView(subtitle)
 
-        val secondButton = Button(this)
-        secondButton.text = "Выбрать второе фото"
-        layout.addView(secondButton)
+        addSection(page, "ДОСТУПНЫЕ ИНСТРУМЕНТЫ")
+        addFeatureCard(page, "Объединить два фото", "Выберите две фотографии и сохраните общий коллаж.")
+        addFeatureCard(page, "AI-редактор фото", "Подключение ИИ-сервиса пока не настроено.")
+        addFeatureCard(page, "Удаление фона и объектов", "Функция появится после подключения ИИ-сервиса.")
+        addFeatureCard(page, "Создание изображения по тексту", "Функция появится после подключения генератора.")
+        addFeatureCard(page, "Оживление фото и короткие видео", "Функция появится после подключения видеосервиса.")
+        addFeatureCard(page, "Раздел 18+", "Только законный контент с совершеннолетними участниками и их согласием.")
 
-        status = TextView(this)
-        status.text = "Выберите две фотографии"
-        status.textSize = 16f
-        status.setTextColor(Color.BLACK)
-        layout.addView(status)
+        addSection(page, "ОБЪЕДИНЕНИЕ ФОТО")
 
-        combineButton = Button(this)
-        combineButton.text = "Объединить фотографии"
-        combineButton.isEnabled = false
-        layout.addView(combineButton)
+        val firstButton = Button(this).apply {
+            text = "Выбрать первое фото"
+        }
+        val secondButton = Button(this).apply {
+            text = "Выбрать второе фото"
+        }
 
-        val saveButton = Button(this)
-        saveButton.text = "Сохранить в галерею"
-        saveButton.isEnabled = false
-        layout.addView(saveButton)
+        combineButton = Button(this).apply {
+            text = "Объединить фотографии"
+            isEnabled = false
+        }
 
-        resultImage = ImageView(this)
-        resultImage.adjustViewBounds = true
-        resultImage.scaleType = ImageView.ScaleType.FIT_CENTER
-        layout.addView(
+        saveButton = Button(this).apply {
+            text = "Сохранить в галерею"
+            isEnabled = false
+        }
+
+        status = TextView(this).apply {
+            text = "Выберите две фотографии"
+            textSize = 15f
+            setTextColor(Color.DKGRAY)
+            setPadding(4, 12, 4, 12)
+        }
+
+        resultImage = ImageView(this).apply {
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+
+        page.addView(firstButton)
+        page.addView(secondButton)
+        page.addView(status)
+        page.addView(combineButton)
+        page.addView(saveButton)
+
+        page.addView(
             resultImage,
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -86,20 +115,62 @@ class MainActivity : Activity() {
         firstButton.setOnClickListener { choosePhoto(1) }
         secondButton.setOnClickListener { choosePhoto(2) }
         combineButton.setOnClickListener { combinePhotos() }
+
         saveButton.setOnClickListener {
-            val bitmap = resultImage.tag as? Bitmap
-            if (bitmap != null) saveImage(bitmap)
+            (resultImage.tag as? Bitmap)?.let { saveImage(it) }
         }
 
         val scroll = ScrollView(this)
-        scroll.addView(layout)
+        scroll.addView(page)
         setContentView(scroll)
     }
 
+    private fun addSection(parent: LinearLayout, text: String) {
+        parent.addView(TextView(this).apply {
+            this.text = text
+            textSize = 13f
+            setTextColor(Color.rgb(70, 90, 130))
+            setPadding(0, 18, 0, 8)
+        })
+    }
+
+    private fun addFeatureCard(
+        parent: LinearLayout,
+        heading: String,
+        detail: String
+    ) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16, 12, 16, 12)
+            setBackgroundColor(Color.WHITE)
+        }
+
+        card.addView(TextView(this).apply {
+            text = heading
+            textSize = 17f
+            setTextColor(Color.rgb(30, 35, 50))
+        })
+
+        card.addView(TextView(this).apply {
+            text = detail
+            textSize = 13f
+            setTextColor(Color.DKGRAY)
+            setPadding(0, 4, 0, 0)
+        })
+
+        val params = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        params.bottomMargin = 8
+        parent.addView(card, params)
+    }
+
     private fun choosePhoto(number: Int) {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-        intent.type = "image/*"
-        intent.addCategory(Intent.CATEGORY_OPENABLE)
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
         startActivityForResult(intent, number)
     }
 
@@ -114,25 +185,21 @@ class MainActivity : Activity() {
         if (resultCode != RESULT_OK || data?.data == null) return
 
         try {
-            val uri = data.data!!
-            val bitmap = contentResolver.openInputStream(uri).use {
+            val bitmap = contentResolver.openInputStream(data.data!!).use {
                 BitmapFactory.decodeStream(it)
-            } ?: throw Exception("Не удалось открыть фото")
+            } ?: throw Exception("Cannot decode image")
 
-            if (requestCode == 1) {
-                photo1 = bitmap
-            } else if (requestCode == 2) {
-                photo2 = bitmap
-            }
+            if (requestCode == 1) photo1 = bitmap
+            if (requestCode == 2) photo2 = bitmap
 
             status.text =
-                "Первое фото: ${if (photo1 != null) "готово" else "нет"}\n" +
-                "Второе фото: ${if (photo2 != null) "готово" else "нет"}"
+                "Первое фото: ${if (photo1 != null) "готово" else "не выбрано"}\n" +
+                "Второе фото: ${if (photo2 != null) "готово" else "не выбрано"}"
 
             combineButton.isEnabled = photo1 != null && photo2 != null
 
-        } catch (e: Exception) {
-            status.text = "Ошибка загрузки фотографии"
+        } catch (_: Exception) {
+            status.text = "Не удалось открыть фотографию."
         }
     }
 
@@ -141,58 +208,56 @@ class MainActivity : Activity() {
         val second = photo2 ?: return
 
         try {
-            val height = 1000
-            val width1 = (first.width.toFloat() / first.height * height).toInt()
-            val width2 = (second.width.toFloat() / second.height * height).toInt()
+            val targetHeight = 1000
 
-            val scaled1 = Bitmap.createScaledBitmap(first, width1, height, true)
-            val scaled2 = Bitmap.createScaledBitmap(second, width2, height, true)
+            val w1 = (first.width.toFloat() / first.height * targetHeight)
+                .toInt().coerceAtLeast(1)
+
+            val w2 = (second.width.toFloat() / second.height * targetHeight)
+                .toInt().coerceAtLeast(1)
+
+            val a = Bitmap.createScaledBitmap(first, w1, targetHeight, true)
+            val b = Bitmap.createScaledBitmap(second, w2, targetHeight, true)
 
             val result = Bitmap.createBitmap(
-                width1 + width2,
-                height,
+                w1 + w2,
+                targetHeight,
                 Bitmap.Config.ARGB_8888
             )
 
             val canvas = Canvas(result)
             canvas.drawColor(Color.WHITE)
-            canvas.drawBitmap(scaled1, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG))
-            canvas.drawBitmap(
-                scaled2,
-                width1.toFloat(),
-                0f,
-                Paint(Paint.ANTI_ALIAS_FLAG)
+
+            val paint = Paint(
+                Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG
             )
+
+            canvas.drawBitmap(a, 0f, 0f, paint)
+            canvas.drawBitmap(b, w1.toFloat(), 0f, paint)
 
             resultImage.setImageBitmap(result)
             resultImage.tag = result
-            status.text = "Фотографии объединены! Можно сохранить."
-            findSaveButtonEnable(true)
 
-        } catch (e: Exception) {
-            status.text = "Ошибка объединения фотографий"
-        }
-    }
+            status.text = "Готово. Можно сохранить результат."
+            saveButton.isEnabled = true
 
-    private fun findSaveButtonEnable(enabled: Boolean) {
-        val layout = resultImage.parent as? LinearLayout ?: return
-        for (i in 0 until layout.childCount) {
-            val view = layout.getChildAt(i)
-            if (view is Button && view.text == "Сохранить в галерею") {
-                view.isEnabled = enabled
-            }
+        } catch (_: Exception) {
+            status.text = "Не удалось объединить фотографии."
         }
     }
 
     private fun saveImage(bitmap: Bitmap) {
         try {
-            val name = "MyAIStudio_" +
-                SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) +
-                ".png"
+            val filename = "MyAIStudio_" +
+                SimpleDateFormat(
+                    "yyyyMMdd_HHmmss",
+                    Locale.US
+                ).format(Date()) + ".png"
 
             val values = ContentValues().apply {
-                put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                put(MediaStore.Images.Media.DISPLAY_NAME, filename)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     put(
                         MediaStore.Images.Media.RELATIVE_PATH,
@@ -201,26 +266,29 @@ class MainActivity : Activity() {
                 }
             }
 
-            val uri = contentResolver.insert(
+            val uri: Uri = contentResolver.insert(
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 values
-            ) ?: throw Exception("Не удалось создать файл")
+            ) ?: throw Exception("MediaStore insert failed")
 
             contentResolver.openOutputStream(uri).use { stream ->
                 if (stream == null || !bitmap.compress(
-                        Bitmap.CompressFormat.PNG,
-                        100,
-                        stream
-                    )
-                ) {
-                    throw Exception("Ошибка сохранения")
+                    Bitmap.CompressFormat.PNG,
+                    100,
+                    stream
+                )) {
+                    throw Exception("Image write failed")
                 }
             }
 
             status.text = "Сохранено в галерею: Pictures/My AI Studio"
 
-        } catch (e: Exception) {
-            status.text = "Не удалось сохранить фотографию"
+        } catch (_: Exception) {
+            status.text = "Не удалось сохранить фотографию."
         }
     }
 }
+
+
+            
+            
