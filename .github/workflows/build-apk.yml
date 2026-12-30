@@ -1,4 +1,5 @@
-name: Build My AI Studio APK
+
+name: Build My AI Studio Release APK
 
 on:
   workflow_dispatch:
@@ -11,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Install Java
@@ -28,7 +29,7 @@ jobs:
       - name: Build Release APK
         run: gradle assembleRelease
 
-      - name: Save Release APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: My-AI-Studio-Release
