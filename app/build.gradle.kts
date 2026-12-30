@@ -1,34 +1,4 @@
- plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.activity:activity-ktx:1.10.1")
 }
-
-android {
-    namespace = "com.myaistudio.app"
-    compileSdk = 35
-
-    defaultConfig {
-        applicationId = "com.myaistudio.app"
-        minSdk = 23
-        targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
-    }
-
-    buildTypes {
-        release {
-            signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-}
-    
