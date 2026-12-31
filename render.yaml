@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: my-ai-studio-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: FAL_KEY
+        sync: false
+      - key: APP_ACCESS_TOKEN
+        sync: false
+      - key: NODE_ENV
+        value: production
