@@ -1,0 +1,31 @@
+name: Apply AI integration package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract integration package
+        run: |
+          test -f my-ai-studio-ai-integration.zip
+          unzip -q -o my-ai-studio-ai-integration.zip -d /tmp/myai-package
+          test -d /tmp/myai-package/myai_next
+          cp -a /tmp/myai-package/myai_next/. .
+
+      - name: Commit integration files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend app/src/main/java/com/myaistudio/app render.yaml README_RU.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Add AI photo and video integration"
+            git push
+          fi
